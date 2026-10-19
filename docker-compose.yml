@@ -26,8 +26,9 @@ services:
     image: mcp-groksearch:v1
     container_name: mcp-groksearch
     restart: unless-stopped
+# 本机(69.12.64.11)迁移改动:8321 被 flow2api(服务13)占用,groksearch 宿主端口改 8325(容器内仍 8321)
     ports:
-      - "127.0.0.1:8321:8321"
+      - "127.0.0.1:8325:8321"
     environment:
       - MCP_HTTP_HOST=0.0.0.0
       - MCP_HTTP_PORT=8321
