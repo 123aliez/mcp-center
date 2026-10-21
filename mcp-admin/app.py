@@ -710,6 +710,7 @@ _PAGE = """<!DOCTYPE html>
 .wrap{max-width:960px;margin:0 auto;padding:24px 16px 80px}
 h1{font-size:20px;margin:0 0 4px}.sub{color:var(--dim);font-size:13px;margin-bottom:24px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:16px}
+#loginCard{max-width:360px;margin:12vh auto 0}
 .card h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
 .badge{font-size:11px;padding:2px 8px;border-radius:20px;background:#223; color:var(--dim)}
 .badge.on{background:#123524;color:var(--ok)}.badge.off{background:#3a1a1a;color:var(--err)}
@@ -731,14 +732,14 @@ label{font-size:12px;color:var(--dim);display:block;margin:10px 0 4px}
 a{color:var(--acc);text-decoration:none}
 </style></head><body><div class="wrap">
 <h1>MCP 网关管理 <span class="badge" id="ver"></span></h1>
-<div class="sub">mcp.example.com · 统一 Token 鉴权与上游配置</div>
+<div class="sub">mcp.hybaliez.xyz · 统一 Token 鉴权与上游配置</div>
 
 <div class="card" id="loginCard" style="display:none">
 <h2>登录</h2>
 <div id="setupHint" class="hint" style="display:none">首次设置：需同时输入初始化密钥（ADMIN_SETUP_KEY，见服务器 .env）</div>
-<label>初始化密钥（仅首次）<input id="setupKey" placeholder="ADMIN_SETUP_KEY" autocomplete="off"></label>
-<label>管理密码<div class="row" style="margin:0"><input id="pw" type="password" autocomplete="off" data-secret="1" style="flex:1"><button class="ghost" type="button" onclick="togglePw(this)" title="显示/隐藏">👁</button></div></label>
-<div class="row"><button onclick="login()">登录 / 首次设置</button></div>
+<div id="setupRow" style="display:none"><label>初始化密钥（仅首次）<input id="setupKey" placeholder="ADMIN_SETUP_KEY" autocomplete="off"></label></div>
+<label>管理密码<div class="row" style="margin:0"><input id="pw" type="password" autocomplete="off" data-secret="1" style="flex:1" onkeydown="if(event.key==='Enter')login()"><button class="ghost" type="button" onclick="togglePw(this)" title="显示/隐藏">👁</button></div></label>
+<div class="row"><button id="loginBtn" onclick="login()">登录</button></div>
 </div>
 
 <div id="main" style="display:none">
@@ -769,15 +770,19 @@ function toast(msg,ok=true){const t=$('toast');t.textContent=msg;t.style.borderC
 function togglePw(btn){const inp=btn.parentElement.querySelector('input');if(!inp)return;const show=inp.type==='password';inp.type=show?'text':'password';btn.textContent=show?'🙈':'👁';btn.title=show?'隐藏':'显示';}
 async function api(path,opts){const r=await fetch(path,{headers:{'Content-Type':'application/json','X-Requested-With':'fetch'},...opts});if(r.status===401){showLogin();throw 401}return r}
 
-function showLogin(){$('loginCard').style.display='block';$('main').style.display='none'}
+function showLogin(){$('loginCard').style.display='block';$('main').style.display='none';$('pw').focus()}
 async function login(){
-  const body={password:$('pw').value};
-  if($('setupKey').value)body.setup_key=$('setupKey').value;
-  const r=await fetch('/admin/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const d=await r.json();
-  if(!r.ok){toast(d.error||'登录失败',false);
-    if(d.need_setup)$('setupHint').style.display='block';return}
-  enterMain();
+  const btn=$('loginBtn');if(btn.disabled)return;btn.disabled=true;btn.textContent='登录中…';
+  try{
+    const body={password:$('pw').value};
+    if($('setupKey').value)body.setup_key=$('setupKey').value;
+    const r=await fetch('/admin/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json();
+    if(!r.ok){toast(d.error||'登录失败',false);
+      if(d.need_setup){$('setupHint').style.display='block';$('setupRow').style.display='block'}return}
+    $('setupHint').style.display='none';$('setupRow').style.display='none';$('setupKey').value='';
+    await enterMain();
+  }finally{btn.disabled=false;btn.textContent='登录'}
 }
 async function logout(){await api('/admin/api/logout',{method:'POST'});showLogin()}
 
