@@ -809,7 +809,7 @@ function editTok(id){
   }).join('');
   if(!$('editCard')){
     const div=document.createElement('div');div.className='card';div.id='editCard';
-    div.innerHTML='<h2>编辑 Token</h2><label>名称<input id="editName" style="width:100%"></label><label>路径权限</label><div class="row" id="editPaths"></div><div class="row" style="margin-top:12px"><button onclick="saveEditTok()">保存</button><button class="ghost" onclick="$(\'editCard\').style.display=\'none\'">取消</button><span id="editMsg" class="hint"></span></div>';
+    div.innerHTML='<h2>编辑 Token</h2><label>名称<input id="editName" style="width:100%"></label><label>路径权限</label><div class="row" id="editPaths"></div><div class="row" style="margin-top:12px"><button onclick="saveEditTok()">保存</button><button class="ghost" onclick="$(\\'editCard\\').style.display=\\'none\\'">取消</button><span id="editMsg" class="hint"></span></div>';
     $('main').insertBefore(div,$('configCards'));
   }
   $('editName').value=t.name;$('editPaths').innerHTML=checks;
