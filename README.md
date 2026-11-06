@@ -236,17 +236,18 @@ Token 格式 `mcp_v2_<id>_<secret>`，仅创建时展示一次。建议一机一
 ```
 Dockerfile:  uv pip install 钉版本的 PyPI 包（连同验证过的 mcp 大版本一起钉）
 wrapper.py:  读 /app/data/config.json（白名单键直赋 env）→ import 包 → 起 streamable-http
-compose:     端口 127.0.0.1 + 独立网络 + data/<mcp>:ro 只读挂载（写者唯一 = mcp-admin）
-Nginx:       复制一个 location 块（mcp 1.x 的 /mcp→/mcp/ 307 需 rewrite 显式规范端点）
+compose:     端口 127.0.0.1 + 独立网络 + data/<mcp>:ro 只读挂载（写者唯一 = mcp-admin）+ MCP_ALLOWED_HOSTS 放行反代域名
+Nginx:       复制一个 location 块（rewrite 显式收敛到规范端点：mcp 1.15+ 与 2.x 规范端点均为无斜杠 /mcp）
 ```
 
-两种 mcp SDK 代的启动差异：
+两代 mcp SDK 的启动差异（2026-11-06 升级后现状）：
 
-| | mcp 1.x（amap） | mcp 2.x（zotero） |
+| | mcp 1.x（amap，1.15.0） | mcp 2.x（zotero，2.3.0） |
 |---|---|---|
-| 实例类 | `FastMCP` → `MCPServer` 迁移中 | `MCPServer` |
+| 实例类 | `FastMCP` | `MCPServer` |
 | 监听设置 | 覆盖 `mcp.settings.host/port` | `run(host=, port=)` kwargs |
-| Host 防护 | 无（无 DNS rebinding 校验） | `transport_security=TransportSecuritySettings(allowed_hosts=...)` 需放行反代域名 |
+| Host 防护 | `mcp.settings.transport_security = TransportSecuritySettings(...)`（settings 字段，run() 不收该 kwarg） | `run(transport_security=...)` kwargs |
+| 依赖陷阱 | amap-mcp-server 元数据硬钉 `mcp==1.8.1`，须先装本体再 `--upgrade` 覆盖到 1.15.0（1.8.1 初始化竞态炸 task group 不自愈 = 2026-11-04 500 故障根因，上游 #1101/#1110 修复） | 无 |
 
 注意：这类包多在 **import/启动时固化凭据**，管理页改 Key 后需重启对应容器（卡片上有提示）。wrapper 对 config.json 做白名单键注入 + 损坏即拒绝启动（防假健康）。
 

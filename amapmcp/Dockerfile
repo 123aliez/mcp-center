@@ -7,11 +7,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl \
 
 # uv 装到 venv（codexmcp 同款方案：--system 在 slim 镜像无系统 Python）
 # 审查修复#6：钉住验证过的关键依赖（zotero 同理）——mcp 1.x 行为差异大（settings 字段/Host 防护），升级须重验
-# 迁移钉版(2026-10-19,本机 69.12.64.11)：pydantic 2.14.1 的 _typing_extra 移除 eval_type_backport，
-# 与 mcp 1.8.1 的 func_metadata 导入不兼容；钉 2.13.5 = 远程 38.6.76.28 运行容器内实测验证版本
+# 迁移钉版(2026-10-19)：pydantic 2.14.1 的 _typing_extra 移除 eval_type_backport，与 mcp 1.8.1 不兼容，钉 2.13.5
+# 升级(2026-11-06)：amap-mcp-server 元数据硬钉 mcp==1.8.1，先装本体再 --upgrade 覆盖；
+# mcp 1.8.1 初始化竞态炸 task group 不自愈 = 2026-11-04 amap 500 根因（上游 #1101/#1110 修复）；
+# 1.15.0 下 16 工具注册实测通过（临时 venv 冒烟）。wrapper 需传 TransportSecuritySettings（≥1.9 DNS rebinding 防护）
 RUN uv venv /opt/venv --python 3.12 \
     && VIRTUAL_ENV=/opt/venv uv pip install --no-cache \
-        "amap-mcp-server==0.1.11" "mcp==1.8.1" "httpx>=0.27,<1" "pydantic==2.13.5" \
+        "amap-mcp-server==0.1.11" "httpx>=0.27,<1" "pydantic==2.13.5" \
+    && VIRTUAL_ENV=/opt/venv uv pip install --no-cache --upgrade \
+        "mcp==1.15.0" "pydantic==2.13.5" \
     && chmod -R a+rX /opt/venv
 ENV PATH="/opt/venv/bin:${PATH}" \
     HOME=/home/appuser

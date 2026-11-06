@@ -5,9 +5,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
 # 审查修复#6：钉住验证过的 mcp 2.x 小版本（wrapper 依赖 2.x 的 run() kwargs 与 TransportSecuritySettings 行为）
+# 升级(2026-11-06)：mcp 2.1.1 → 2.3.0（与 amap 的 1.15.0 同日升级；临时 venv 冒烟 3 工具注册通过）
 RUN uv venv /opt/venv --python 3.12 \
     && VIRTUAL_ENV=/opt/venv uv pip install --no-cache \
-        "zotero-mcp==0.3.1" "mcp==2.1.1" \
+        "zotero-mcp==0.3.1" "mcp==2.3.0" \
     && chmod -R a+rX /opt/venv
 ENV PATH="/opt/venv/bin:${PATH}" \
     HOME=/home/appuser

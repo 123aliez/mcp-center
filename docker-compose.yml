@@ -55,6 +55,7 @@ services:
       - MCP_HTTP_HOST=0.0.0.0
       - MCP_HTTP_PORT=8323
       - AMAP_CONFIG_FILE=/app/data/config.json
+      - MCP_ALLOWED_HOSTS=mcp.hybaliez.xyz
     # 上游 Key 不进 env：mcp-admin 写 data/amap/config.json，wrapper 启动时注入（改 Key 需重启容器）
     # 审查修复#5：MCP 容器只读配置（写者唯一 = mcp-admin），防止进程被利用后篡改持久化配置
     volumes:
