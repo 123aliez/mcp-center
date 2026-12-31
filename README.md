@@ -27,7 +27,7 @@ Nginx（TLS + 路径分流）── auth_request → mcp-admin :8330
 
 | 路径 | 指向 | 端口 |
 |------|------|------|
-| `/grok/mcp` | GrokSearch fork（web_search / web_fetch / plan_* 等 13 工具） | 127.0.0.1:8321 |
+| `/grok/mcp` | carroxaitech/grok-search-mcp + HTTP 适配层（web_search / web_fetch / plan_* 等 11 工具） | 127.0.0.1:8321 |
 | `/amap/mcp` | Amap Maps（高德地图 16 工具：地理编码/路线/天气/POI） | 127.0.0.1:8323 |
 | `/zotero/mcp` | Zotero（文献库检索/元数据/全文 3 工具） | 127.0.0.1:8324 |
 | `/admin` | mcp-admin 管理界面 | 127.0.0.1:8330 |
@@ -42,7 +42,7 @@ mcp-center/
 │   ├── app.py              # 自研管理/鉴权服务（FastAPI 单文件）
 │   ├── Dockerfile
 │   └── requirements.txt
-├── groksearch/Dockerfile   # 钉 fork commit SHA 构建
+├── groksearch/Dockerfile   # 钉上游 commit SHA 构建，wrapper.py 转 streamable HTTP
 ├── codexmcp/Dockerfile     # 历史源码，当前 compose 不部署 CodexMCP
 ├── amapmcp/                # 零 fork 模式：PyPI 直装 + wrapper
 │   ├── Dockerfile          #   amap-mcp-server==0.1.11（mcp 1.x）
@@ -65,7 +65,7 @@ mcp-center/
 ```bash
 # 1. 目录与密钥（新部署；备份、.env 与密钥不提交仓库）
 umask 077
-mkdir -p data/{grok,amap,zotero,admin} logs/grok secrets
+mkdir -p data/{grok,amap,zotero,admin} secrets
 openssl rand -hex 32 > secrets/token_hmac_pepper   # Token HMAC pepper（0600）
 openssl rand -hex 16 > /tmp/setup_key              # 管理密码首设密钥
 chmod -R 600 secrets/*; chmod 700 secrets
